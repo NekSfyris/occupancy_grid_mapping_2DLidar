@@ -1,17 +1,14 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# # Module 2 Assessment
-# Welcome to the assessment for Module 2: Mapping for Planning. In this assessment, you will be generating an occupancy grid using lidar scanner measurements from a moving vehicle in an unknown environment. You will use the inverse scanner measurement model developed in the lessons to map these measurements into occupancy probabilities, and then perform iterative logodds updates to an occupancy grid belief map. After the car has gathered enough data, your occupancy grid should converge to the true map.
+# We will be generating an occupancy grid using lidar scanner measurements from a moving vehicle in an unknown environment. You will use the inverse scanner measurement model developed in the lessons to map these measurements into occupancy probabilities, and then perform iterative logodds updates to an occupancy grid belief map. After the car has gathered enough data, your occupancy grid should converge to the true map.
 # 
-# In this assessment, you will:
+# We will:
 # * Gather range measurements of a moving car's surroundings using a lidar scanning function.
 # * Extract occupancy information from the range measurements using an inverse scanner model.
 # * Perform logodds updates on an occupancy grids based on incoming measurements.
 # * Iteratively construct a probabilistic occupancy grid from those log odds updates.
-# 
-# For most exercises, you are provided with a suggested outline. You are encouraged to diverge from the outline if you think there is a better, more efficient way to solve a problem.
-# Launch the Jupyter Notebook to begin!
+
 
 # In[1]:
 
@@ -23,12 +20,10 @@ import matplotlib.animation as anim
 from IPython.display import HTML
 
 
-# In this notebook, you will generate an occupancy grid based off of multiple simulated lidar scans. The inverse scanner model will be given to you, in the `inverse_scanner()` function. It returns a matrix of measured occupancy probability values based on the lidar scan model discussed in the video lectures. The `get_ranges()` function actually returns the scanned ranges value for a given vehicle position and scanner bearing. These two functions are given below. Make sure you understand what they are doing, as you will need to use them later in the notebook.
-
 # In[2]:
 
 
-# Calculates the inverse measurement model for a laser scanner.
+# We calculate the inverse measurement model for a laser scanner.
 # It identifies three regions. The first where no information is available occurs
 # outside of the scanning arc. The second where objects are likely to exist, at the
 # end of the range measurement within the arc. The third are where objects are unlikely
@@ -65,7 +60,7 @@ def inverse_scanner(num_rows, num_cols, x, y, theta, meas_phi, meas_r, rmax, alp
 # In[3]:
 
 
-# Generates range measurements for a laser scanner based on a map, vehicle position,
+# We generate range measurements for a laser scanner based on a map, vehicle position,
 # and sensor parameters.
 # Uses the ray tracing algorithm.
 def get_ranges(true_map, X, meas_phi, rmax):
@@ -95,8 +90,6 @@ def get_ranges(true_map, X, meas_phi, rmax):
                 
     return meas_r
 
-
-# In the following code block, we initialize the required variables for our simulation. This includes the initial state as well as the set of control actions for the car. We also set the rate of rotation of our lidar scan. The obstacles of the true map are represented by 1's in the true map, 0's represent free space. Each cell in the belief map `m` is initialized to 0.5 as our prior probability of occupancy, and from that belief map we compute our logodds occupancy grid `L`.
 
 # In[4]:
 
@@ -145,10 +138,6 @@ x = np.zeros((3, len(time_steps)))
 x[:, 0] = x_0
 
 
-# Here is where you will enter your code. 
-# Your task is to complete the main simulation loop.
-# After each step of robot motion, you are required to gather range data from your lidar scan, and then apply the inverse scanner model to map these to a measured occupancy belief map. From this, you will then perform a logodds update on your logodds occupancy grid, and update our belief map accordingly. As the car traverses through the environment, the occupancy grid belief map should move closer and closer to the true map. At the code block after the end of the loop, the code will output some values which will be used for grading your assignment. Make sure to copy down these values and save them in a .txt file for when your visualization looks correct. Good luck!
-
 # In[5]:
 
 # Intitialize figures.
@@ -190,22 +179,22 @@ for t in range(1, len(time_steps)):
         x[0:2, t] = move
     x[2, t] = (x[2, t-1] + w[t]) % (2 * math.pi)
     
-    # TODO Gather the measurement range data, which we will convert to occupancy probabilities
+    # Gather the measurement range data, which we will convert to occupancy probabilities
     # using our inverse measurement model.
     meas_r = get_ranges(true_map, x[:, t], meas_phi, rmax)
     meas_rs.append(meas_r)
     
-    # TODO Given our range measurements and our robot location, apply our inverse scanner model
+    # Given our range measurements and our robot location, apply our inverse scanner model
     # to get our measure probabilities of occupancy.
     #inverse_scanner(num_rows, num_cols, x, y, theta, meas_phi, meas_r, rmax, alpha, beta)
     invmod = inverse_scanner(M, N, x[0, t], x[1, t], x[2, t], meas_phi, meas_r, rmax, alpha, beta)
     invmods.append(invmod)
     
-    # TODO Calculate and update the log odds of our occupancy grid, given our measured
+    # Calculate and update the log odds of our occupancy grid, given our measured
     # occupancy probabilities from the inverse model.
     L = np.log(np.divide(invmod, np.subtract(1, invmod))) + L - L0
     
-    # TODO Calculate a grid of probabilities from the log odds.
+    # Calculate a grid of probabilities from the log odds.
     p = np.exp(L)
     m = p / (1+p)
     ms.append(m)
@@ -227,8 +216,6 @@ print("{}".format(m_f[20, 15]))
 print("{}".format(m_f[25, 50]))  
 
 
-# Now that you have written your main simulation loop, you can visualize your robot motion in the true map, your measured belief map, and your occupancy grid belief map below. These are shown in the 1st, 2nd, and 3rd videos, respectively. If your 3rd video converges towards the true map shown in the 1st video, congratulations! You have completed the assignment. Please submit the output of the box above as a .txt file to the grader for this assignment.
-
 # In[7]:
 
 
@@ -247,7 +234,7 @@ def invmod_update(i):
     invmod_ax.set_ylim(0, M)
     invmod_ax.imshow(invmods[i], cmap='gray', origin='lower', vmin=0.0, vmax=1.0)
     for j in range(len(meas_rs[i])):
-        invmod_ax.plot(x[1, i] + meas_rs[i][j] * math.sin(meas_phi[j] + x[2, i]),                        x[0, i] + meas_rs[i][j] * math.cos(meas_phi[j] + x[2, i]), "ko")
+        invmod_ax.plot(x[1, i] + meas_rs[i][j] * math.sin(meas_phi[j] + x[2, i]), x[0, i] + meas_rs[i][j] * math.cos(meas_phi[j] + x[2, i]), "ko")
     invmod_ax.plot(x[1, i], x[0, i], 'bx')
     
 def belief_update(i):
